@@ -16,3 +16,6 @@
 - Asked: Run all spec validation cases against the app's beam calculations and report expected versus actual.
 - Changed: Ran unit/compile checks and probed interpolation, overload/warning boundaries, and 100 generated rounds; no app source changed.
 - Worked: All numerical and target-feasibility checks passed; desktop interaction checks were not exercised.
+- Asked: Suggest beneficial or interesting additional app features.
+- Changed: Provided prioritized feature ideas; no app code or specification changed.
+- Worked: Suggestions delivered for consideration.
