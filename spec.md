@@ -64,13 +64,25 @@ Radius (ft)	Capacity (lb)
 
 
 ## Validation
-- 100 ft radius: 9,000 lb capacity 
-- 110 ft radius: 8,200 lb interpolated capacity
-- 90 ft radius: 10,600 lb interpolated capacity
-- 18,000 lb weight - max radius of 55.555 feet -- 90% warning around 50 feet 
-- 14,000 lb weight - max radius of 71.429 feet --- 90% warning around 65 feet
-- 12,000 lb weight - max radius of 83.333 feet -- 90% warning around 75 feet 
-Validation passes.
+- Load-chart calculation checks:
+  - 100 ft radius: 9,000 lb capacity.
+  - 110 ft radius: 8,200 lb interpolated capacity.
+  - 90 ft radius: 10,600 lb interpolated capacity.
+  - Capacities clamp to 20,000 lb at or below 50 ft and 5,500 lb at or above 150 ft.
+- Capacity thresholds, using linear interpolation:
+  - 18,000 lb: maximum safe radius is approximately 57.14 ft; at integer radii, 57 ft is safe and 58 ft overloads. The 90% warning begins at 50 ft.
+  - 14,000 lb: maximum safe radius is approximately 71.43 ft; at integer radii, 71 ft is safe and 72 ft overloads. The 90% warning begins at 66 ft.
+  - 12,000 lb: maximum safe radius is approximately 81.25 ft; at integer radii, 81 ft is safe and 82 ft overloads. The 90% warning begins at 74 ft.
+- Automated checks:
+  - Run `python3 -m unittest -v test_crane_operator.py`. Verify interpolation/clamping and that 100 generated rounds assign each load a capacity-feasible target.
+  - Run `python3 -m py_compile crane_operator.py test_crane_operator.py` and verify both Python files compile.
+- Manual desktop checks:
+  - Run `python3 crane_operator.py`. Verify the start screen appears and the timer starts at 2:00 after starting.
+  - Verify arrow keys move the trolley and hook; Space attaches a load only at its pickup point.
+  - Drop a load incorrectly. Verify it returns to staging and resets the delivery streak.
+  - Deliver a load successfully. Verify score and streak update; complete a round and verify the next round starts with a new load/target layout and building height.
+  - Test the capacity thresholds above with the matching load weights. Verify the 90% warning appears at the listed warning radius and the game ends after exceeding capacity.
+  - Verify P or Esc pauses and resumes gameplay, and that the bonus load moves with its truck and becomes unavailable after the truck leaves the screen.
 
 ## Out of scope
 - no free play/practice

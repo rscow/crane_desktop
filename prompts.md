@@ -7,3 +7,9 @@
 - Asked: Read `spec.md` and build its Tkinter desktop app, using `index.html` as a behavior reference.
 - Changed: Added the standalone Tkinter game, randomized capacity-safe rounds, controls, timer, score, warning/game-over screens, and focused unit tests.
 - Worked: Yes; all 3 unit tests pass, Tkinter UI/game-state smoke check passes, and editor diagnostics report no errors.
+- Asked: Explain how to validate the desktop app.
+- Changed: Provided automated test/launch commands and a manual gameplay checklist; no app code changed.
+- Worked: Validation guidance is based on the existing tests and Tkinter behavior.
+- Asked: Add the suggested validations to `spec.md`.
+- Changed: Added automated and manual validation procedures and corrected interpolated load-threshold figures.
+- Worked: Validation values checked against the load chart's piecewise-linear interpolation.
