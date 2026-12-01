@@ -1,0 +1,77 @@
+# Crane Operator
+
+## Purpose
+Run a tower crane with the keyboard. Pick up loads from the staging area and deliver them to target locations on a building under construction before time runs out, earning points without tipping the crane.
+
+## Application Platform
+- Build the game as a Python desktop application using Tkinter.
+- Use a single Tkinter window for the game. Do not require a web browser, web server, or HTML, CSS, or JavaScript runtime.
+- Draw the crane, loads, targets, building, truck, and animated effects on a Tkinter Canvas. Use Tkinter widgets for the timer, score, load chart, status and warning messages, and start/game-over screens.
+- Run gameplay updates and animation through Tkinter's event loop; do not block the interface with a long-running loop or sleep.
+- Bind the specified keyboard controls to the game window and keep keyboard input available during play.
+
+## Gameplay
+- The player repeatedly picks up a load, moves it to its target location, and sets it down.
+- Press the spacebar to attach a load only when the hook is inside the small rectangle on top of the load.
+- Press the spacebar to detach the load at any time.
+- A load is delivered successfully when it is detached over the matching target and the bottom of the load is aligned with the top of the target, with a small margin of error.
+- Any weight can be delivered to any open target.
+- An unsuccessful drop restores the load to its original position on the staging platform.
+- Dropping a load incorrectly resets the consecutive-delivery multiplier.
+- The game ends if the crane tips over.
+- When every load is delivered, generate a new round with different load counts, randomized staging loads, randomized targets, and a randomized building/crane height.
+- Each new target layout must assign every load a capacity-feasible target.
+- Each round includes one optional 5,000 lb bonus load riding on a moving truck.
+- If the bonus truck exits the right side of the screen, it is unavailable for the rest of that round.
+
+## Inputs
+- The horizontal arrow keys extend or retract the trolley on the load arm.
+- The vertical arrow keys move the crane cable and hook up and down.
+- The spacebar attaches or detaches a load.
+
+## Calculations
+- The arm has a minimum radius of 50 feet from the mast and a maximum of 150 feet from the mast.
+- Loads have different weights and each load has a target location.
+- The crane must follow this load chart, which will also be shown on screen
+
+Radius (ft)	Capacity (lb)
+50	20,000
+75	13,000
+100	9,000
+125	7,000
+150	5,500
+- Use the data in the load chart to interpolate the capacity at different radii.
+- Trying to lift a load whose weight exceeds the crane's capacity at the current radius tips the crane and ends the game.
+- Score depends on delivery time and load weight.
+- Successful consecutive deliveries increase the score with a multiplier.
+- The timer starts at 2:00 and ends the game at 0:00.
+- A successful delivery earns weight points plus a remaining-time bonus.
+- The consecutive-delivery multiplier is 1.25x for the second delivery, 1.50x for the third, and continues in 0.25 increments.
+ 
+## Outputs
+- The crane needs to move in real time according to the player's inputs.
+- A warning should appear when the load reaches 90% of capacity at the current radius.
+- A dramatic tip-over should appear when the crane exceeds its capacity.
+- Timer and score should be shown on screen.
+
+## Features 
+- After all the loads are delivered OR when all the targets are matched, a new round starts with different loads and targets. The building changes too.
+- There is a bonus load that is on a moving truck that the player can grab during each round. 
+
+## Look and feel
+- An 8-bit style with bright, semi-realistic colors 
+
+
+
+## Validation
+- 100 ft radius: 9,000 lb capacity 
+- 110 ft radius: 8,200 lb interpolated capacity
+- 90 ft radius: 10,600 lb interpolated capacity
+- 18,000 lb weight - max radius of 55.555 feet -- 90% warning around 50 feet 
+- 14,000 lb weight - max radius of 71.429 feet --- 90% warning around 65 feet
+- 12,000 lb weight - max radius of 83.333 feet -- 90% warning around 75 feet 
+Validation passes.
+
+## Out of scope
+- no free play/practice
+- crane customization 

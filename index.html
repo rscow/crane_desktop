@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crane Operator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="hud" aria-label="Game status">
+        <div class="hud-item">
+          <span class="hud-label">TIME</span>
+          <span id="timer" class="hud-value">02:00</span>
+        </div>
+        <h1>CRANE OPERATOR</h1>
+        <div class="hud-item hud-item-right">
+          <span class="hud-label">SCORE</span>
+          <span id="score" class="hud-value">000000</span>
+        </div>
+        <button id="pause-button" class="pause-button" type="button" disabled>PAUSE</button>
+      </header>
+
+      <section class="game-stage" aria-label="Crane scene and load chart">
+        <aside class="load-chart" aria-label="Crane load chart">
+          <h2>ROUND <span id="round-readout">1</span></h2>
+          <h2>LOAD CHART</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Radius</th>
+                <th>Capacity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>50 ft</td><td>20,000 lb</td></tr>
+              <tr><td>75 ft</td><td>13,000 lb</td></tr>
+              <tr><td>100 ft</td><td>9,000 lb</td></tr>
+              <tr><td>125 ft</td><td>7,000 lb</td></tr>
+              <tr><td>150 ft</td><td>5,500 lb</td></tr>
+            </tbody>
+          </table>
+          <h2>POSITION</h2>
+          <dl class="position-readout">
+            <div><dt>RADIUS</dt><dd id="radius-readout">100 ft</dd></div>
+            <div><dt>HOOK</dt><dd id="hook-readout">50%</dd></div>
+            <div><dt>SIDE</dt><dd id="side-readout">RIGHT</dd></div>
+            <div><dt>CAPACITY</dt><dd id="capacity-readout">9,000 lb</dd></div>
+            <div><dt>STREAK</dt><dd id="streak-readout">0x</dd></div>
+          </dl>
+          <div id="capacity-warning" class="capacity-warning" aria-live="polite" hidden>
+            90% CAPACITY WARNING
+          </div>
+          <div id="load-status" class="load-status" aria-live="polite">READY</div>
+          <div class="controls" aria-label="Keyboard controls">
+            <span>ARROWS MOVE</span>
+            <span>SPACE ATTACH/DROP</span>
+          </div>
+        </aside>
+
+        <canvas
+          id="game"
+          width="1200"
+          height="720"
+          aria-label="Tower crane construction scene"
+        ></canvas>
+        <section class="scene-weight-chart" aria-label="Load weights">
+          <h2>LOAD WEIGHTS</h2>
+          <dl>
+            <div><dt><span class="weight-swatch red"></span>Red</dt><dd>8,000 lb</dd></div>
+            <div><dt><span class="weight-swatch purple"></span>Purple</dt><dd>5,000 lb</dd></div>
+            <div><dt><span class="weight-swatch yellow"></span>Yellow</dt><dd>12,000 lb</dd></div>
+            <div><dt><span class="weight-swatch blue"></span>Blue</dt><dd>14,000 lb</dd></div>
+            <div><dt><span class="weight-swatch green"></span>Green</dt><dd>18,000 lb</dd></div>
+          </dl>
+        </section>
+        <div id="start-overlay" class="game-overlay" role="dialog" aria-modal="true" aria-label="Start game">
+          <h2>CRANE OPERATOR</h2>
+          <p>Deliver the loads before time expires.</p>
+          <button id="start-button" type="button">START GAME</button>
+        </div>
+        <div id="gameover-overlay" class="game-overlay" role="dialog" aria-modal="true" aria-label="Game over" hidden>
+          <h2 id="gameover-title">GAME OVER</h2>
+          <p id="gameover-message">Your crane tipped over.</p>
+          <p id="final-score">FINAL SCORE: 000000</p>
+          <button id="play-again-button" type="button">PLAY AGAIN</button>
+        </div>
+        <div id="pause-overlay" class="game-overlay pause-overlay" role="dialog" aria-modal="true" aria-label="Paused" hidden>
+          <h2>PAUSED</h2>
+          <p>Press P or Resume to continue.</p>
+          <button id="resume-button" type="button">RESUME</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
