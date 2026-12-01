@@ -1268,7 +1268,7 @@ class CraneOperator:
             self._draw_rect(x + 13, row_y + 5, 10, 10, LOAD_TEMPLATES[load_id][4])
             self._draw_text(x + 28, row_y + 3, name, PALETTE["pale"], 8)
             self._draw_text(
-                x + 137, row_y + 3, f"{weight:,}", "#ffffff", 8, "ne"
+                x + 137, row_y + 3, f"{weight:,} lb", "#ffffff", 8, "ne"
             )
 
     def _draw_capacity_warning(self) -> None:

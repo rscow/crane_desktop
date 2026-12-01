@@ -81,6 +81,15 @@ class CapacityGraphTests(unittest.TestCase):
             game = CraneOperator(root)
             game._start_game()
             graph = game.capacity_graph
+            game._draw_scene()
+            scene_text = {
+                game.canvas.itemcget(item, "text")
+                for item in game.canvas.find_withtag("scene")
+                if game.canvas.type(item) == "text"
+            }
+            for weight in (5_000, 8_000, 12_000, 14_000, 18_000):
+                self.assertIn(f"{weight:,} lb", scene_text)
+
             self.assertTrue(game.tutorial.active)
             self.assertFalse(game.controls_frame.winfo_manager())
             self.assertLessEqual(self._required_sidebar_height(game), 720)

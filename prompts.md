@@ -34,3 +34,6 @@
 - Asked: Write a short README with the app summary, packages, and launch command.
 - Changed: Added `README.md` with the game overview, Python/Tkinter requirements, no third-party package note, and launch command.
 - Worked: Yes; documentation added.
+- Asked: Polish the app and add units to the load-weights chart.
+- Changed: Added explicit `lb` labels to every scene load-weight entry and documented the unit requirement; checked the UI for layout polish.
+- Worked: Yes; all 5 tests pass, the Tkinter UI test confirms every weight has an `lb` label, and the graph/alert/sidebar layout fits. Compilation passes.
