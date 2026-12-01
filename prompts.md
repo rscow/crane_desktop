@@ -13,3 +13,6 @@
 - Asked: Add the suggested validations to `spec.md`.
 - Changed: Added automated and manual validation procedures and corrected interpolated load-threshold figures.
 - Worked: Validation values checked against the load chart's piecewise-linear interpolation.
+- Asked: Run all spec validation cases against the app's beam calculations and report expected versus actual.
+- Changed: Ran unit/compile checks and probed interpolation, overload/warning boundaries, and 100 generated rounds; no app source changed.
+- Worked: All numerical and target-feasibility checks passed; desktop interaction checks were not exercised.
