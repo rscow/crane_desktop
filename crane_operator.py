@@ -101,6 +101,53 @@ class RoundLayout:
     arm_y: int
 
 
+@dataclass
+class FirstRoundTutorial:
+    active: bool = False
+    step: str = "move"
+
+    @property
+    def prompt(self) -> str:
+        return {
+            "move": (
+                "1/3  Use Left/Right to position the trolley over a staging load. "
+                "Use Up/Down to lower the hook, then Space to attach. Check the "
+                "load chart; the warning starts at 90% capacity."
+            ),
+            "deliver": (
+                "2/3  Load attached. Move over any open target and use Up/Down "
+                "to align the load bottom with its top. Press Space to deliver. "
+                "Keep the load below capacity."
+            ),
+            "round": (
+                "First delivery complete! Deliver the remaining loads to finish "
+                "Round 1. Watch the load chart and capacity warning."
+            ),
+        }[self.step]
+
+    def begin(self) -> None:
+        self.active = True
+        self.step = "move"
+
+    def skip(self) -> None:
+        self.active = False
+
+    def picked_up(self) -> None:
+        if self.active:
+            self.step = "deliver"
+
+    def dropped(self) -> None:
+        if self.active:
+            self.step = "move"
+
+    def delivered(self) -> None:
+        if self.active:
+            self.step = "round"
+
+    def finish_round(self) -> None:
+        self.active = False
+
+
 def clamp(value: float, minimum: float, maximum: float) -> float:
     return max(minimum, min(maximum, value))
 
@@ -244,6 +291,7 @@ class CraneOperator:
         self.round_transition_after_id: str | None = None
         self.tip_started_at: float | None = None
         self.game_over_after_id: str | None = None
+        self.tutorial = FirstRoundTutorial()
         self.load_status_text = "READY"
         self.previous_time = 0.0
 
@@ -397,11 +445,53 @@ class CraneOperator:
         )
         self.status_label.pack(fill="x", ipady=11, pady=(8, 0))
 
-        self._label(panel, "LOAD WEIGHTS", PALETTE["yellow"], 11, "bold").pack(
-            fill="x", pady=(13, 5)
+        self.tutorial_frame = tk.Frame(
+            panel,
+            bg="#31557d",
+            highlightbackground=PALETTE["yellow"],
+            highlightthickness=2,
+            padx=4,
+            pady=4,
         )
+        self._label(
+            self.tutorial_frame, "FIRST ROUND GUIDE", PALETTE["yellow"], 9, "bold"
+        ).pack(fill="x", pady=(1, 4))
+        self.tutorial_message = tk.Label(
+            self.tutorial_frame,
+            text="",
+            font=("Courier New", 8, "bold"),
+            fg=PALETTE["pale"],
+            bg="#31557d",
+            justify="left",
+            wraplength=190,
+        )
+        self.tutorial_message.pack(fill="x", padx=2, pady=(0, 5))
+        self.tutorial_skip_button = tk.Button(
+            self.tutorial_frame,
+            text="SKIP TUTORIAL",
+            command=self._skip_tutorial,
+            font=("Courier New", 8, "bold"),
+            bg=PALETTE["gold"],
+            fg=PALETTE["navy"],
+            activebackground=PALETTE["yellow"],
+            relief="raised",
+            bd=2,
+        )
+        self.tutorial_skip_button.pack(fill="x")
+        self.tutorial_frame.pack_forget()
+
+        self.weights_frame = tk.Frame(panel, bg=PALETTE["navy"])
+        self.weights_frame.pack(fill="x", pady=(13, 5))
+        self._label(
+            self.weights_frame, "LOAD WEIGHTS", PALETTE["yellow"], 11, "bold"
+        ).pack(fill="x", pady=(0, 5))
         for load_id, (name, weight, _, _, color, _) in LOAD_TEMPLATES.items():
-            row = tk.Frame(panel, bg=PALETTE["dark"], highlightbackground="#9ecfdc", highlightthickness=1)
+            row = tk.Frame(
+                self.weights_frame,
+                bg=PALETTE["dark"],
+                highlightbackground="#9ecfdc",
+                highlightthickness=1,
+            )
             row.pack(fill="x", pady=1)
             self._label(row, f"■ {name}", color, 9, "bold", PALETTE["dark"]).pack(
                 side="left", padx=4, pady=3
@@ -410,9 +500,10 @@ class CraneOperator:
                 side="right", padx=4
             )
 
-        self._label(panel, "CONTROLS", PALETTE["yellow"], 11, "bold").pack(
-            fill="x", pady=(13, 5)
+        self.controls_heading = self._label(
+            panel, "CONTROLS", PALETTE["yellow"], 11, "bold"
         )
+        self.controls_heading.pack(fill="x", pady=(13, 5))
         for control in ("ARROWS  MOVE", "SPACE  ATTACH / DROP", "P OR ESC  PAUSE"):
             self._label(panel, control, "#9ecfdc", 8, "bold", PALETTE["dark"]).pack(
                 fill="x", ipady=5, pady=2
@@ -530,8 +621,10 @@ class CraneOperator:
     def _start_game(self) -> None:
         self.state = "playing"
         self.remaining_seconds = 120.0
+        self.tutorial.begin()
         self.pause_button.configure(state="normal", text="PAUSE")
         self._hide_overlay()
+        self._sync_tutorial()
         self._update_readouts()
         self.previous_time = self._now()
 
@@ -545,6 +638,7 @@ class CraneOperator:
         self.consecutive_deliveries = 0
         self.remaining_seconds = 120.0
         self.round_transition = False
+        self.tutorial.begin()
         if self.round_transition_after_id is not None:
             self.root.after_cancel(self.round_transition_after_id)
             self.round_transition_after_id = None
@@ -556,6 +650,7 @@ class CraneOperator:
         self._generate_round()
         self.pause_button.configure(state="normal", text="PAUSE")
         self._hide_overlay()
+        self._sync_tutorial()
         self._update_readouts()
         self.previous_time = self._now()
 
@@ -603,6 +698,24 @@ class CraneOperator:
             self.pause_button.configure(text="PAUSE")
             self._hide_overlay()
             self.previous_time = self._now()
+
+    def _sync_tutorial(self) -> None:
+        if not self.tutorial.active:
+            self.tutorial_frame.pack_forget()
+            self.weights_frame.pack(
+                fill="x", pady=(13, 5), before=self.controls_heading
+            )
+            return
+        self.weights_frame.pack_forget()
+        self.tutorial_message.configure(text=self.tutorial.prompt)
+        self.tutorial_frame.pack(
+            fill="x", pady=(8, 0), before=self.controls_heading
+        )
+
+    def _skip_tutorial(self) -> None:
+        self.tutorial.skip()
+        self._sync_tutorial()
+        self.canvas.focus_set()
 
     def _get_geometry(self) -> tuple[float, float, float]:
         radius = clamp(abs(self.radius_offset), MIN_RADIUS, MAX_RADIUS)
@@ -660,6 +773,8 @@ class CraneOperator:
                 self.attached_load = None
                 self.consecutive_deliveries = 0
                 self.load_status_text = "INCORRECT DROP"
+                self.tutorial.dropped()
+                self._sync_tutorial()
                 self._update_readouts()
                 return
 
@@ -671,6 +786,8 @@ class CraneOperator:
             else:
                 load.delivered = True
             self._award_delivery(load)
+            self.tutorial.delivered()
+            self._sync_tutorial()
             self.attached_load = None
             if self._round_complete() and not self.round_transition:
                 self.round_transition = True
@@ -713,6 +830,9 @@ class CraneOperator:
             self.load_status_text = (
                 f"LOAD ATTACHED - {self.attached_load.weight:,} LB"
             )
+        if self.state != "over":
+            self.tutorial.picked_up()
+            self._sync_tutorial()
 
     def _award_delivery(self, load: Load | BonusTruck) -> None:
         self.consecutive_deliveries += 1
@@ -737,6 +857,8 @@ class CraneOperator:
             return
         if self.state != "playing":
             return
+        self.tutorial.finish_round()
+        self._sync_tutorial()
         self.round_number += 1
         self.round_transition = False
         self._generate_round()

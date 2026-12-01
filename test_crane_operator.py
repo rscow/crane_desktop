@@ -1,6 +1,6 @@
 import unittest
 
-from crane_operator import calculate_capacity, generate_round
+from crane_operator import FirstRoundTutorial, calculate_capacity, generate_round
 
 
 class CapacityTests(unittest.TestCase):
@@ -27,6 +27,29 @@ class RoundGenerationTests(unittest.TestCase):
                 load = load_by_id[target.load_id]
                 radius = abs(target.x + target.width / 2 - 600) / 3.2
                 self.assertGreaterEqual(calculate_capacity(radius), load.weight)
+
+
+class FirstRoundTutorialTests(unittest.TestCase):
+    def test_guides_first_delivery_and_ends_after_round_or_skip(self):
+        guide = FirstRoundTutorial()
+        self.assertFalse(guide.active)
+
+        guide.begin()
+        self.assertTrue(guide.active)
+        self.assertEqual(guide.step, "move")
+        guide.picked_up()
+        self.assertEqual(guide.step, "deliver")
+        guide.dropped()
+        self.assertEqual(guide.step, "move")
+        guide.picked_up()
+        guide.delivered()
+        self.assertEqual(guide.step, "round")
+        guide.finish_round()
+        self.assertFalse(guide.active)
+
+        guide.begin()
+        guide.skip()
+        self.assertFalse(guide.active)
 
 
 if __name__ == "__main__":

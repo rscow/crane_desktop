@@ -57,6 +57,8 @@ Radius (ft)	Capacity (lb)
 ## Features 
 - After all the loads are delivered OR when all the targets are matched, a new round starts with different loads and targets. The building changes too.
 - There is a bonus load that is on a moving truck that the player can grab during each round. 
+- The first round includes an optional, skippable guide that teaches trolley and hook controls, load pickup, capacity warnings, and delivery alignment.
+- The guide updates after the first pickup and delivery, remains available while the player completes the rest of Round 1, and is hidden for subsequent rounds. Restarting a game starts the guide again.
 
 ## Look and feel
 - An 8-bit style with bright, semi-realistic colors 
@@ -78,6 +80,7 @@ Radius (ft)	Capacity (lb)
   - Run `python3 -m py_compile crane_operator.py test_crane_operator.py` and verify both Python files compile.
 - Manual desktop checks:
   - Run `python3 crane_operator.py`. Verify the start screen appears and the timer starts at 2:00 after starting.
+  - Verify the first-round guide explains trolley/hook movement and pickup, updates after attaching and delivering the first load, and remains until Round 1 ends. Skip it and verify it stays hidden for that run; restart and verify it appears again.
   - Verify arrow keys move the trolley and hook; Space attaches a load only at its pickup point.
   - Drop a load incorrectly. Verify it returns to staging and resets the delivery streak.
   - Deliver a load successfully. Verify score and streak update; complete a round and verify the next round starts with a new load/target layout and building height.
