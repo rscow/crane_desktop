@@ -25,3 +25,6 @@
 - Asked: Test validation for the guided first-round feature.
 - Changed: Ran all 4 unit tests, Python compilation, and a Tkinter flow covering pickup, incorrect drop, successful delivery, skip, and restart.
 - Worked: All checks passed.
+- Asked: Suggest a feature that incorporates graphing.
+- Changed: Suggested a live crane capacity-versus-radius graph with current-radius, load-weight, and warning indicators; no app or spec changes.
+- Worked: Feature idea delivered for consideration.
