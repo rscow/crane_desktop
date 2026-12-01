@@ -31,3 +31,6 @@
 - Asked: Add the live crane capacity graph.
 - Changed: Replaced the static load chart with a live Tkinter Canvas graph, added load/warning overlays and marker colors, and documented graph behavior and tests.
 - Worked: Yes; all 5 tests pass, including graph coordinates, radius marker movement, load/warning overlays, safe/warning/overload colors, and sidebar fit. Compilation passes.
+- Asked: Write a short README with the app summary, packages, and launch command.
+- Changed: Added `README.md` with the game overview, Python/Tkinter requirements, no third-party package note, and launch command.
+- Worked: Yes; documentation added.
