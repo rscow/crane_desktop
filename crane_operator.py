@@ -385,29 +385,18 @@ class CraneOperator:
             panel, "ROUND 1", PALETTE["yellow"], 12, "bold"
         )
         self.round_label.pack(fill="x", pady=(2, 12))
-        self._label(panel, "LOAD CHART", PALETTE["yellow"], 12, "bold").pack(
-            fill="x", pady=(0, 5)
+        self._label(
+            panel, "CAPACITY BY RADIUS", PALETTE["yellow"], 10, "bold"
+        ).pack(fill="x", pady=(0, 5))
+        self.capacity_graph = tk.Canvas(
+            panel,
+            width=196,
+            height=142,
+            bg=PALETTE["dark"],
+            highlightbackground="#9ecfdc",
+            highlightthickness=1,
         )
-        chart = tk.Frame(panel, bg="#9ecfdc", padx=2, pady=2)
-        chart.pack(fill="x", pady=(0, 13))
-        for column, heading in enumerate(("Radius", "Capacity")):
-            self._label(chart, heading, PALETTE["pale"], 9, "bold", "#31557d").grid(
-                row=0, column=column, sticky="nsew", padx=1, pady=1
-            )
-        for row, (radius, capacity) in enumerate(LOAD_CHART, 1):
-            self._label(
-                chart, f"{radius} ft", "#ffffff", 9, "normal", PALETTE["dark"]
-            ).grid(row=row, column=0, sticky="nsew", padx=1, pady=1)
-            self._label(
-                chart,
-                f"{capacity:,} lb",
-                "#ffffff",
-                9,
-                "normal",
-                PALETTE["dark"],
-            ).grid(row=row, column=1, sticky="nsew", padx=1, pady=1)
-        chart.grid_columnconfigure(0, weight=1)
-        chart.grid_columnconfigure(1, weight=1)
+        self.capacity_graph.pack(fill="x", pady=(0, 10))
 
         self._label(panel, "POSITION", PALETTE["yellow"], 12, "bold").pack(
             fill="x", pady=(0, 5)
@@ -480,32 +469,15 @@ class CraneOperator:
         self.tutorial_skip_button.pack(fill="x")
         self.tutorial_frame.pack_forget()
 
-        self.weights_frame = tk.Frame(panel, bg=PALETTE["navy"])
-        self.weights_frame.pack(fill="x", pady=(13, 5))
+        self.controls_frame = tk.Frame(panel, bg=PALETTE["navy"])
+        self.controls_frame.pack(fill="x", pady=(13, 5))
         self._label(
-            self.weights_frame, "LOAD WEIGHTS", PALETTE["yellow"], 11, "bold"
+            self.controls_frame, "CONTROLS", PALETTE["yellow"], 11, "bold"
         ).pack(fill="x", pady=(0, 5))
-        for load_id, (name, weight, _, _, color, _) in LOAD_TEMPLATES.items():
-            row = tk.Frame(
-                self.weights_frame,
-                bg=PALETTE["dark"],
-                highlightbackground="#9ecfdc",
-                highlightthickness=1,
-            )
-            row.pack(fill="x", pady=1)
-            self._label(row, f"■ {name}", color, 9, "bold", PALETTE["dark"]).pack(
-                side="left", padx=4, pady=3
-            )
-            self._label(row, f"{weight:,} lb", "#ffffff", 9, "normal", PALETTE["dark"]).pack(
-                side="right", padx=4
-            )
-
-        self.controls_heading = self._label(
-            panel, "CONTROLS", PALETTE["yellow"], 11, "bold"
-        )
-        self.controls_heading.pack(fill="x", pady=(13, 5))
         for control in ("ARROWS  MOVE", "SPACE  ATTACH / DROP", "P OR ESC  PAUSE"):
-            self._label(panel, control, "#9ecfdc", 8, "bold", PALETTE["dark"]).pack(
+            self._label(
+                self.controls_frame, control, "#9ecfdc", 8, "bold", PALETTE["dark"]
+            ).pack(
                 fill="x", ipady=5, pady=2
             )
 
@@ -702,15 +674,11 @@ class CraneOperator:
     def _sync_tutorial(self) -> None:
         if not self.tutorial.active:
             self.tutorial_frame.pack_forget()
-            self.weights_frame.pack(
-                fill="x", pady=(13, 5), before=self.controls_heading
-            )
+            self.controls_frame.pack(fill="x", pady=(13, 5))
             return
-        self.weights_frame.pack_forget()
+        self.controls_frame.pack_forget()
         self.tutorial_message.configure(text=self.tutorial.prompt)
-        self.tutorial_frame.pack(
-            fill="x", pady=(8, 0), before=self.controls_heading
-        )
+        self.tutorial_frame.pack(fill="x", pady=(8, 0))
 
     def _skip_tutorial(self) -> None:
         self.tutorial.skip()
@@ -909,12 +877,176 @@ class CraneOperator:
         self.timer_label.configure(text=self._format_timer())
         self.score_label.configure(text=f"{self.score:06d}")
         self.status_label.configure(text=self.load_status_text)
+        self._draw_capacity_graph()
 
         safety = self._safety_status()
         if safety is not None and safety[0] == "warning":
             self.warning_label.pack(fill="x", pady=(8, 0))
         else:
             self.warning_label.pack_forget()
+
+    def _draw_capacity_graph(self) -> None:
+        graph = self.capacity_graph
+        graph.delete("graph")
+        left, right = 42, 190
+        top, bottom = 8, 82
+
+        def x_position(radius: float) -> float:
+            return left + (radius - MIN_RADIUS) / (MAX_RADIUS - MIN_RADIUS) * (
+                right - left
+            )
+
+        def y_position(capacity: float) -> float:
+            bounded_capacity = clamp(capacity, 0, 20_000)
+            return bottom - bounded_capacity / 20_000 * (bottom - top)
+
+        graph.create_text(
+            7, top, text="lb", fill=PALETTE["cyan"], anchor="nw",
+            font=("Courier New", 7), tags="graph",
+        )
+        for capacity, label in ((20_000, "20k"), (10_000, "10k"), (0, "0")):
+            y = y_position(capacity)
+            graph.create_line(
+                left, y, right, y, fill="#36506b", tags="graph"
+            )
+            graph.create_text(
+                left - 4,
+                y,
+                text=label,
+                fill=PALETTE["cyan"],
+                anchor="e",
+                font=("Courier New", 7),
+                tags="graph",
+            )
+
+        load = self.attached_load
+        if load is not None:
+            weight_y = y_position(load.weight)
+            warning_y = y_position(load.weight / 0.9)
+            graph.create_rectangle(
+                left,
+                min(weight_y, warning_y),
+                right,
+                max(weight_y, warning_y),
+                fill="#715b31",
+                stipple="gray50",
+                outline="",
+                tags=("graph", "warning-zone"),
+            )
+
+        for radius in (point[0] for point in LOAD_CHART):
+            x = x_position(radius)
+            graph.create_line(x, top, x, bottom, fill="#293d55", tags="graph")
+            graph.create_text(
+                x,
+                bottom + 3,
+                text=str(radius),
+                fill=PALETTE["cyan"],
+                anchor="n",
+                font=("Courier New", 7),
+                tags="graph",
+            )
+
+        curve_points = [
+            coordinate
+            for radius, capacity in LOAD_CHART
+            for coordinate in (x_position(radius), y_position(capacity))
+        ]
+        graph.create_line(
+            *curve_points,
+            fill=PALETTE["yellow"],
+            width=2,
+            tags=("graph", "capacity-curve"),
+        )
+        for radius, capacity in LOAD_CHART:
+            x, y = x_position(radius), y_position(capacity)
+            graph.create_oval(
+                x - 2,
+                y - 2,
+                x + 2,
+                y + 2,
+                fill=PALETTE["yellow"],
+                outline="",
+                tags="graph",
+            )
+
+        if load is not None:
+            graph.create_line(
+                left,
+                y_position(load.weight),
+                right,
+                y_position(load.weight),
+                fill=PALETTE["red"],
+                dash=(3, 2),
+                tags=("graph", "load-weight"),
+            )
+            graph.create_line(
+                left,
+                y_position(load.weight / 0.9),
+                right,
+                y_position(load.weight / 0.9),
+                fill=PALETTE["gold"],
+                dash=(2, 2),
+                tags=("graph", "warning-threshold"),
+            )
+
+        radius = self._current_radius()
+        current_capacity = calculate_capacity(radius)
+        status = self._safety_status()
+        marker_color = (
+            PALETTE["red"]
+            if status is not None and status[0] == "tip"
+            else PALETTE["gold"]
+            if status is not None and status[0] == "warning"
+            else PALETTE["cyan"]
+        )
+        current_x, current_y = x_position(radius), y_position(current_capacity)
+        graph.create_line(
+            current_x,
+            top,
+            current_x,
+            bottom,
+            fill=marker_color,
+            dash=(2, 2),
+            tags=("graph", "current-radius"),
+        )
+        graph.create_oval(
+            current_x - 4,
+            current_y - 4,
+            current_x + 4,
+            current_y + 4,
+            fill=marker_color,
+            outline=PALETTE["pale"],
+            tags=("graph", "current-radius"),
+        )
+        graph.create_text(
+            (left + right) / 2,
+            98,
+            text="Radius (ft)",
+            fill=PALETTE["cyan"],
+            font=("Courier New", 7),
+            tags="graph",
+        )
+        self._draw_graph_legend(8, 116, PALETTE["yellow"], "CAPACITY")
+        self._draw_graph_legend(104, 116, PALETTE["cyan"], "RADIUS")
+        self._draw_graph_legend(8, 132, PALETTE["red"], "LOAD")
+        self._draw_graph_legend(104, 132, PALETTE["gold"], "90%")
+
+    def _draw_graph_legend(
+        self, x: int, y: int, color: str, label: str
+    ) -> None:
+        self.capacity_graph.create_line(
+            x, y, x + 12, y, fill=color, width=2, tags="graph"
+        )
+        self.capacity_graph.create_text(
+            x + 16,
+            y,
+            text=label,
+            fill=PALETTE["pale"],
+            anchor="w",
+            font=("Courier New", 7, "bold"),
+            tags="graph",
+        )
 
     def _format_timer(self) -> str:
         seconds = max(0, math.ceil(self.remaining_seconds))

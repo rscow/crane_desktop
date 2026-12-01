@@ -28,3 +28,6 @@
 - Asked: Suggest a feature that incorporates graphing.
 - Changed: Suggested a live crane capacity-versus-radius graph with current-radius, load-weight, and warning indicators; no app or spec changes.
 - Worked: Feature idea delivered for consideration.
+- Asked: Add the live crane capacity graph.
+- Changed: Replaced the static load chart with a live Tkinter Canvas graph, added load/warning overlays and marker colors, and documented graph behavior and tests.
+- Worked: Yes; all 5 tests pass, including graph coordinates, radius marker movement, load/warning overlays, safe/warning/overload colors, and sidebar fit. Compilation passes.

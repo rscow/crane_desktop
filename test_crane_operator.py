@@ -1,6 +1,14 @@
 import unittest
+import tkinter as tk
 
-from crane_operator import FirstRoundTutorial, calculate_capacity, generate_round
+from crane_operator import (
+    PALETTE,
+    CraneOperator,
+    FirstRoundTutorial,
+    Load,
+    calculate_capacity,
+    generate_round,
+)
 
 
 class CapacityTests(unittest.TestCase):
@@ -50,6 +58,91 @@ class FirstRoundTutorialTests(unittest.TestCase):
         guide.begin()
         guide.skip()
         self.assertFalse(guide.active)
+
+
+class CapacityGraphTests(unittest.TestCase):
+    @staticmethod
+    def _required_sidebar_height(game):
+        panel = game.tutorial_frame.master
+        packed_height = 0
+        for widget in panel.pack_slaves():
+            pady = widget.pack_info().get("pady", 0)
+            vertical_padding = sum(pady) if isinstance(pady, tuple) else 2 * pady
+            packed_height += widget.winfo_reqheight() + vertical_padding
+        return packed_height + 16
+
+    def test_graph_tracks_radius_and_attached_load_safety(self):
+        try:
+            root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(f"Tk display is unavailable: {error}")
+        root.withdraw()
+        try:
+            game = CraneOperator(root)
+            game._start_game()
+            graph = game.capacity_graph
+            self.assertTrue(game.tutorial.active)
+            self.assertFalse(game.controls_frame.winfo_manager())
+            self.assertLessEqual(self._required_sidebar_height(game), 720)
+            current_marker = graph.find_withtag("current-radius")
+            self.assertTrue(current_marker)
+            self.assertAlmostEqual(graph.coords(current_marker[0])[0], 116)
+            curve = graph.find_withtag("capacity-curve")
+            self.assertTrue(curve)
+            expected_curve = (
+                42.0,
+                8.0,
+                79.0,
+                33.9,
+                116.0,
+                48.7,
+                153.0,
+                56.1,
+                190.0,
+                61.65,
+            )
+            for actual, expected in zip(graph.coords(curve[0]), expected_curve):
+                self.assertAlmostEqual(actual, expected)
+
+            game.radius_offset = 110
+            game.attached_load = Load(
+                "test", "Test", 8_000, 0, 0, 0, 0, 72, 72, "#ffffff"
+            )
+            game._update_readouts()
+            self.assertTrue(game.warning_label.winfo_manager())
+            self.assertLessEqual(self._required_sidebar_height(game), 720)
+            current_marker = graph.find_withtag("current-radius")
+            self.assertAlmostEqual(graph.coords(current_marker[0])[0], 130.8)
+            marker_dot = graph.coords(current_marker[1])
+            self.assertAlmostEqual((marker_dot[0] + marker_dot[2]) / 2, 130.8)
+            self.assertAlmostEqual((marker_dot[1] + marker_dot[3]) / 2, 51.66)
+            self.assertTrue(graph.find_withtag("load-weight"))
+            self.assertTrue(graph.find_withtag("warning-threshold"))
+            self.assertTrue(graph.find_withtag("warning-zone"))
+            self.assertEqual(
+                graph.itemcget(current_marker[0], "fill"), PALETTE["gold"]
+            )
+
+            game.tutorial.finish_round()
+            game._sync_tutorial()
+            self.assertFalse(game.tutorial_frame.winfo_manager())
+            self.assertTrue(game.controls_frame.winfo_manager())
+            self.assertLessEqual(self._required_sidebar_height(game), 720)
+
+            game.radius_offset = 150
+            game._update_readouts()
+            current_marker = graph.find_withtag("current-radius")
+            self.assertEqual(
+                graph.itemcget(current_marker[0], "fill"), PALETTE["red"]
+            )
+
+            game.attached_load = None
+            game._update_readouts()
+            self.assertFalse(graph.find_withtag("load-weight"))
+            self.assertFalse(graph.find_withtag("warning-threshold"))
+            self.assertFalse(graph.find_withtag("warning-zone"))
+        finally:
+            root.destroy()
 
 
 if __name__ == "__main__":

@@ -59,6 +59,8 @@ Radius (ft)	Capacity (lb)
 - There is a bonus load that is on a moving truck that the player can grab during each round. 
 - The first round includes an optional, skippable guide that teaches trolley and hook controls, load pickup, capacity warnings, and delivery alignment.
 - The guide updates after the first pickup and delivery, remains available while the player completes the rest of Round 1, and is hidden for subsequent rounds. Restarting a game starts the guide again.
+- Show the crane load chart as a live capacity-versus-radius graph, with the current radius/capacity marked on the curve.
+- When carrying a load, graph its weight and the 90%-capacity threshold, and highlight the warning range. The current-radius marker distinguishes safe, warning, and overload states.
 
 ## Look and feel
 - An 8-bit style with bright, semi-realistic colors 
@@ -76,10 +78,12 @@ Radius (ft)	Capacity (lb)
   - 14,000 lb: maximum safe radius is approximately 71.43 ft; at integer radii, 71 ft is safe and 72 ft overloads. The 90% warning begins at 66 ft.
   - 12,000 lb: maximum safe radius is approximately 81.25 ft; at integer radii, 81 ft is safe and 82 ft overloads. The 90% warning begins at 74 ft.
 - Automated checks:
-  - Run `python3 -m unittest -v test_crane_operator.py`. Verify interpolation/clamping and that 100 generated rounds assign each load a capacity-feasible target.
+  - Run `python3 -m unittest -v test_crane_operator.py`. Verify interpolation/clamping, that 100 generated rounds assign each load a capacity-feasible target, first-round tutorial transitions, and that graph points/marker coordinates track the load chart, radius, and load safety. The graph UI test may be skipped if Tk cannot open a display.
   - Run `python3 -m py_compile crane_operator.py test_crane_operator.py` and verify both Python files compile.
 - Manual desktop checks:
   - Run `python3 crane_operator.py`. Verify the start screen appears and the timer starts at 2:00 after starting.
+  - Verify the graph plots radius from 50 to 150 ft and capacity from 0 to 20,000 lb, with the load-chart curve passing through every listed chart point. Move the trolley and confirm the current-radius marker follows it.
+  - Attach a load and verify its weight and 90%-capacity threshold appear on the graph, the warning range is highlighted, and the marker color agrees with the sidebar warning/overload state. Detach it and verify the load-specific lines and highlight clear.
   - Verify the first-round guide explains trolley/hook movement and pickup, updates after attaching and delivering the first load, and remains until Round 1 ends. Skip it and verify it stays hidden for that run; restart and verify it appears again.
   - Verify arrow keys move the trolley and hook; Space attaches a load only at its pickup point.
   - Drop a load incorrectly. Verify it returns to staging and resets the delivery streak.
