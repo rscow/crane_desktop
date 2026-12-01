@@ -22,3 +22,6 @@
 - Asked: Implement the guided first round and add it to `spec.md`.
 - Changed: Added a skippable first-round tutorial with contextual pickup, capacity, and delivery prompts, plus focused state-transition tests and spec coverage.
 - Worked: Yes; all 4 unit tests pass, compilation passes, and a Tkinter smoke check verified pickup, delivery, round completion, skip/restart, and sidebar fit.
+- Asked: Test validation for the guided first-round feature.
+- Changed: Ran all 4 unit tests, Python compilation, and a Tkinter flow covering pickup, incorrect drop, successful delivery, skip, and restart.
+- Worked: All checks passed.
